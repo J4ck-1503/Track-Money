@@ -5,6 +5,7 @@
 //    - Thu, chi, chênh lệch của tháng đang xem (đổi tháng bằng nút ‹ ›)
 //    - Biểu đồ tròn: chi theo danh mục trong tháng (Chart.js)
 //    - Biểu đồ cột: thu và chi 6 tháng gần nhất (Chart.js)
+//    - Sắp đến hạn: khoản định kỳ trong 7 ngày tới + tổng nợ (Giai đoạn 2)
 //    - 5 giao dịch gần nhất
 // =====================================================================
 require 'config.php';
@@ -101,6 +102,22 @@ $gan_day = lay_nhieu($conn,
      LIMIT 5",
     'i', [$user_id]);
 
+// ---------------------------------------------------------------------
+// 7. Giai đoạn 2: khoản định kỳ đến hạn trong 7 ngày (kể cả quá hạn) và tổng nợ
+// ---------------------------------------------------------------------
+$sap_den_han = lay_nhieu($conn,
+    "SELECT r.id, r.ten, r.so_tien, r.ngay_den_han
+     FROM recurring r JOIN wallets w ON w.id = r.wallet_id
+     WHERE w.user_id = ? AND r.ngay_den_han <= DATE_ADD(CURDATE(), INTERVAL 7 DAY)
+     ORDER BY r.ngay_den_han",
+    'i', [$user_id]);
+
+$tong_no = lay_mot($conn,
+    "SELECT COALESCE(SUM(CASE WHEN loai = 'vay'     THEN so_tien END), 0) AS phai_tra,
+            COALESCE(SUM(CASE WHEN loai = 'cho_vay' THEN so_tien END), 0) AS phai_thu
+     FROM debts WHERE user_id = ? AND da_tra = 0",
+    'i', [$user_id]);
+
 $tieu_de = 'Tổng quan';
 require 'includes/header.php';
 ?>
@@ -125,6 +142,30 @@ require 'includes/header.php';
     <div class="col-4"><div class="stat-box"><div class="small text-secondary">Chi</div><div class="fw-semibold text-chi"><?= format_tien($tong['chi']) ?></div></div></div>
     <div class="col-4"><div class="stat-box"><div class="small text-secondary">Còn lại</div><div class="fw-semibold"><?= format_tien($tong['thu'] - $tong['chi']) ?></div></div></div>
 </div>
+
+<!-- Sắp đến hạn (Giai đoạn 2) -->
+<?php if ($sap_den_han): ?>
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+                <h2 class="h6 mb-0"><i class="bi bi-bell text-warning"></i> Sắp đến hạn</h2>
+                <a href="recurring.php" class="small text-decoration-none">Xem tất cả</a>
+            </div>
+            <?php foreach ($sap_den_han as $kd): ?>
+                <div class="d-flex justify-content-between align-items-center py-1">
+                    <span><?= e($kd['ten']) ?> <?= nhan_han($kd['ngay_den_han']) ?></span>
+                    <span class="fw-semibold text-nowrap"><?= format_tien($kd['so_tien']) ?></span>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+<?php endif; ?>
+
+<!-- Tổng nợ (Giai đoạn 2) -->
+<a href="debts.php" class="row g-2 mb-3 text-center text-decoration-none text-reset">
+    <div class="col-6"><div class="stat-box"><div class="small text-secondary">Còn phải trả</div><div class="fw-semibold text-chi"><?= format_tien($tong_no['phai_tra']) ?></div></div></div>
+    <div class="col-6"><div class="stat-box"><div class="small text-secondary">Còn phải thu</div><div class="fw-semibold text-thu"><?= format_tien($tong_no['phai_thu']) ?></div></div></div>
+</a>
 
 <!-- Biểu đồ tròn: chi theo danh mục -->
 <div class="card border-0 shadow-sm mb-3">

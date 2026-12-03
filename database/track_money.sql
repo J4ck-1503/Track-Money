@@ -1,7 +1,7 @@
 -- =====================================================================
---  TRACK MONEY - Cơ sở dữ liệu (Giai đoạn 1)
+--  TRACK MONEY - Cơ sở dữ liệu (Giai đoạn 1 + Giai đoạn 2)
 --  Cách dùng: mở phpMyAdmin > tab "Nhập" (Import) > chọn file này > Thực hiện.
---  File sẽ tự tạo database "track_money", 4 bảng và dữ liệu mẫu.
+--  File sẽ tự tạo database "track_money", 6 bảng và dữ liệu mẫu.
 -- =====================================================================
 
 SET NAMES utf8mb4;
@@ -68,6 +68,46 @@ CREATE TABLE transactions (
 ) ENGINE=InnoDB;
 
 -- =====================================================================
+--  GIAI ĐOẠN 2
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- 5. debts: khoản nợ
+--    - loai = 'vay'     : mình đi vay người khác (mình phải trả)
+--    - loai = 'cho_vay' : mình cho người khác vay (mình sẽ thu lại)
+--    - da_tra = 1 khi đã trả / đã thu xong
+-- ---------------------------------------------------------------------
+CREATE TABLE debts (
+    id        INT AUTO_INCREMENT PRIMARY KEY,
+    user_id   INT NOT NULL,
+    doi_tac   VARCHAR(100) NOT NULL,
+    so_tien   DECIMAL(15,0) NOT NULL,
+    loai      ENUM('vay', 'cho_vay') NOT NULL,
+    han_tra   DATE DEFAULT NULL,
+    ghi_chu   VARCHAR(255) DEFAULT NULL,
+    da_tra    TINYINT(1) NOT NULL DEFAULT 0,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- 6. recurring: khoản định kỳ (hoá đơn, gói đăng ký...)
+--    - chu_ky: 'tuan', 'thang' hoặc 'nam'
+--    - ngay_den_han: lần phải trả tiếp theo. Bấm "Đã trả" thì hệ thống ghi
+--      1 giao dịch chi (vào ví và danh mục đã chọn) rồi lùi hạn sang kỳ sau.
+-- ---------------------------------------------------------------------
+CREATE TABLE recurring (
+    id            INT AUTO_INCREMENT PRIMARY KEY,
+    wallet_id     INT NOT NULL,
+    category_id   INT NOT NULL,
+    ten           VARCHAR(100) NOT NULL,
+    so_tien       DECIMAL(15,0) NOT NULL,
+    chu_ky        ENUM('tuan', 'thang', 'nam') NOT NULL DEFAULT 'thang',
+    ngay_den_han  DATE NOT NULL,
+    FOREIGN KEY (wallet_id)   REFERENCES wallets(id)    ON DELETE CASCADE,
+    FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- =====================================================================
 --  DỮ LIỆU MẪU (để demo)
 --  Tài khoản demo: email demo@trackmoney.vn  /  mật khẩu 123456
 -- =====================================================================
@@ -122,3 +162,16 @@ INSERT INTO transactions (wallet_id, category_id, so_tien, ngay, ghi_chu) VALUES
 (2, 1, 4500000, '2026-07-01', 'Lương làm thêm tháng 6'),
 (2, 4, 1400000, '2026-07-15', 'Ăn uống cả tháng'),
 (2, 9,  280000, '2026-07-05', 'Tiền điện');
+
+INSERT INTO debts (user_id, doi_tac, so_tien, loai, han_tra, ghi_chu, da_tra) VALUES
+(1, 'Minh (bạn cùng lớp)', 200000, 'cho_vay', '2026-12-10', 'Mượn tiền ăn trưa', 0),
+(1, 'Chị Lan',            1500000, 'vay',     '2026-12-31', 'Mượn đóng học phí', 0),
+(1, 'Tuấn',                100000, 'cho_vay', NULL,         'Tiền vé xem phim', 0),
+(1, 'Anh Hùng',            500000, 'vay',     '2026-11-15', 'Mượn mua sách', 1);
+
+INSERT INTO recurring (wallet_id, category_id, ten, so_tien, chu_ky, ngay_den_han) VALUES
+(2, 9, 'Tiền điện',        250000, 'thang', '2027-01-02'),
+(2, 9, 'Tiền mạng Internet',220000, 'thang', '2026-12-05'),
+(3, 8, 'Spotify Premium',   59000, 'thang', '2026-12-08'),
+(2, 9, 'Tiền nhà trọ',     2500000, 'thang', '2026-12-01'),
+(2, 7, 'Gói Google One',   450000, 'nam',   '2027-03-15');

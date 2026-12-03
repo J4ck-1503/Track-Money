@@ -4,6 +4,7 @@
 //    categories.php?loai=chi        -> xem danh mục chi (mặc định)
 //    categories.php?loai=thu        -> xem danh mục thu
 //    categories.php?loai=chi&sua=5  -> đang sửa danh mục id 5
+//  Mở từ trang "Thêm" (more.php)
 // =====================================================================
 require 'config.php';
 bat_buoc_dang_nhap();
@@ -36,9 +37,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // --- Xoá danh mục: chỉ xoá được khi chưa có giao dịch nào dùng nó ---
     if ($hanh_dong === 'xoa') {
         $id = (int) $_POST['id'];
-        $dem = lay_mot($conn, "SELECT COUNT(*) AS so FROM transactions WHERE category_id = ?", 'i', [$id]);
+        $dem    = lay_mot($conn, "SELECT COUNT(*) AS so FROM transactions WHERE category_id = ?", 'i', [$id]);
+        $dem_dk = lay_mot($conn, "SELECT COUNT(*) AS so FROM recurring WHERE category_id = ?", 'i', [$id]);
         if ($dem['so'] > 0) {
             dat_thong_bao('Không xoá được: danh mục đang có ' . $dem['so'] . ' giao dịch.', 'warning');
+        } elseif ($dem_dk['so'] > 0) {
+            dat_thong_bao('Không xoá được: danh mục đang dùng cho ' . $dem_dk['so'] . ' khoản định kỳ.', 'warning');
         } else {
             chay_sql($conn, "DELETE FROM categories WHERE id = ? AND user_id = ?", 'ii', [$id, $user_id]);
             dat_thong_bao('Đã xoá danh mục.');
@@ -63,6 +67,8 @@ $dang_sua = (int) ($_GET['sua'] ?? 0);
 $tieu_de = 'Danh mục';
 require 'includes/header.php';
 ?>
+
+<a href="more.php" class="text-decoration-none small d-inline-block mb-2"><i class="bi bi-chevron-left"></i> Thêm</a>
 
 <!-- Hai tab: Chi / Thu -->
 <ul class="nav nav-pills nav-fill mb-3 bg-white rounded shadow-sm p-1">

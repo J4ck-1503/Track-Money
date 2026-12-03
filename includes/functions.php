@@ -149,3 +149,44 @@ function doc_so_tien($chuoi)
     $chi_so = preg_replace('/[^0-9\-]/', '', (string) $chuoi);
     return $chi_so === '' || $chi_so === '-' ? null : (int) $chi_so;
 }
+
+// ---------------------------------------------------------------------
+//  GIAI ĐOẠN 2: KHOẢN ĐỊNH KỲ
+// ---------------------------------------------------------------------
+
+// Tên hiển thị của từng chu kỳ
+function cac_chu_ky()
+{
+    return ['tuan' => 'Hằng tuần', 'thang' => 'Hằng tháng', 'nam' => 'Hằng năm'];
+}
+
+// Cộng thêm 1 chu kỳ vào một ngày: '2026-12-05' + 'thang' -> '2027-01-05'
+function cong_chu_ky($ngay, $chu_ky)
+{
+    $them = ['tuan' => '+1 week', 'thang' => '+1 month', 'nam' => '+1 year'];
+    return date('Y-m-d', strtotime($ngay . ' ' . $them[$chu_ky]));
+}
+
+// Số ngày từ hôm nay tới một ngày (âm = đã quá hạn)
+function so_ngay_con_lai($ngay)
+{
+    $hom_nay = new DateTime(date('Y-m-d'));
+    $den     = new DateTime($ngay);
+    return (int) $hom_nay->diff($den)->format('%r%a');
+}
+
+// Nhãn màu cho hạn: "Quá hạn 2 ngày", "Hôm nay", "Còn 3 ngày"
+function nhan_han($ngay)
+{
+    $n = so_ngay_con_lai($ngay);
+    if ($n < 0) {
+        return '<span class="badge text-bg-danger">Quá hạn ' . (-$n) . ' ngày</span>';
+    }
+    if ($n === 0) {
+        return '<span class="badge text-bg-warning">Hôm nay</span>';
+    }
+    if ($n <= 7) {
+        return '<span class="badge text-bg-warning">Còn ' . $n . ' ngày</span>';
+    }
+    return '<span class="badge text-bg-light">' . date('d/m/Y', strtotime($ngay)) . '</span>';
+}
