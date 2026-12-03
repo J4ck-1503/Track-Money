@@ -12,7 +12,7 @@
    File này tự tạo database `track_money`, các bảng và dữ liệu mẫu.
 4. Mở `http://localhost/Track-Money/` để xem website.
 
-Tài khoản demo (dùng từ Bước 2): `demo@trackmoney.vn` / `123456`.
+Tài khoản demo: `demo@trackmoney.vn` / `123456`. Hoặc bấm **Đăng ký** để tạo tài khoản mới.
 
 Nếu báo lỗi "Không kết nối được cơ sở dữ liệu": kiểm tra MySQL đã Start chưa và đã import file SQL chưa. Nếu MySQL của bạn có mật khẩu, sửa `DB_PASS` trong `config.php`.
 
@@ -22,8 +22,15 @@ Nếu báo lỗi "Không kết nối được cơ sở dữ liệu": kiểm tra 
 Track-Money/
 ├── config.php              Kết nối CSDL, bật session (trang nào cũng gọi file này)
 ├── index.php               Trang tổng quan
+├── login.php               Đăng nhập
+├── register.php            Đăng ký (tự tạo danh mục mặc định + ví Tiền mặt)
+├── logout.php              Đăng xuất
+├── account.php             Thông tin tài khoản, đổi mật khẩu
+├── wallets.php             Danh sách ví, xoá ví
+├── wallet_form.php         Thêm / sửa ví
+├── categories.php          Danh mục thu/chi: xem, thêm, đổi tên, xoá
 ├── includes/
-│   ├── functions.php       Hàm dùng chung: e(), format_tien(), lay_danh_sach_vi()
+│   ├── functions.php       Hàm dùng chung: e(), format_tien(), lay_nhieu(), lay_mot(), bat_buoc_dang_nhap()...
 │   ├── header.php          Phần đầu trang + thanh trên cùng
 │   └── footer.php          Thanh điều hướng dưới đáy + nút "+"
 ├── assets/
@@ -36,7 +43,7 @@ Track-Money/
 ## Tiến độ
 
 - [x] **Bước 1 – Nền móng:** cấu trúc thư mục, CSDL, khung giao diện, trang tổng quan hiển thị số dư từng ví.
-- [ ] **Bước 2 – Tài khoản, ví, danh mục:** đăng ký, đăng nhập, đăng xuất, đổi mật khẩu; thêm, sửa, xoá ví và danh mục.
+- [x] **Bước 2 – Tài khoản, ví, danh mục:** đăng ký, đăng nhập, đăng xuất, đổi mật khẩu; thêm, sửa, xoá ví và danh mục.
 - [ ] **Bước 3 – Giao dịch và tổng quan:** thêm, sửa, xoá, lọc, tìm kiếm giao dịch; thu chi tháng; biểu đồ Chart.js.
 - [ ] **Bước 4 – Giai đoạn 2:** khoản nợ, khoản định kỳ.
 
@@ -67,3 +74,26 @@ Bảng `transactions` không có cột `loai`. Mỗi giao dịch thuộc một d
 
 **5. Giao diện ưu tiên điện thoại.**
 Nội dung nằm trong một cột rộng tối đa 480px, có thanh điều hướng dưới đáy và nút tròn "+" giống app Track Money. Trên máy tính, cột này nằm giữa màn hình.
+
+## Giải thích Bước 2
+
+**1. Đăng ký và đăng nhập hoạt động thế nào?**
+- *Đăng ký* (`register.php`): kiểm tra dữ liệu (email hợp lệ, mật khẩu ≥ 6 ký tự, nhập lại khớp, email chưa ai dùng) → mã hoá mật khẩu bằng `password_hash()` → lưu vào `users` → tự tạo 10 danh mục mặc định và 1 ví "Tiền mặt" (hàm `tao_du_lieu_mac_dinh()`) → đăng nhập luôn.
+- *Đăng nhập* (`login.php`): tìm người dùng theo email → so mật khẩu bằng `password_verify()` → đúng thì lưu `user_id` vào `$_SESSION`. Session là "trí nhớ" của server: các trang sau đọc `$_SESSION['user_id']` để biết ai đang dùng.
+- Sai email hay sai mật khẩu đều báo chung "Email hoặc mật khẩu không đúng" để kẻ xấu không dò được email nào đã đăng ký.
+- *Đăng xuất* (`logout.php`): xoá session.
+
+**2. Bảo vệ trang.**
+Mọi trang cần đăng nhập đều gọi `bat_buoc_dang_nhap()` ở đầu. Chưa đăng nhập thì bị chuyển về `login.php`.
+
+**3. Mỗi người chỉ thấy dữ liệu của mình.**
+Mọi câu SQL đọc, sửa, xoá ví và danh mục đều có thêm điều kiện `AND user_id = ?`. Dù ai đó tự gõ `wallet_form.php?id=2` để mở ví người khác, câu SQL cũng không tìm thấy gì.
+
+**4. Một mẫu chung cho thêm / sửa / xoá (CRUD).**
+- *Thêm và sửa dùng chung một form* (`wallet_form.php`): có `?id=` trên đường dẫn là sửa (`UPDATE`), không có là thêm (`INSERT`).
+- *Xoá* dùng form `POST` (không dùng link) và hỏi xác nhận trước khi xoá.
+- Xoá ví thì giao dịch của ví bị xoá theo (`ON DELETE CASCADE`). Danh mục đang có giao dịch thì không cho xoá, để không mất dữ liệu.
+- Sau khi lưu, trang chuyển hướng (`chuyen_trang()`) và hiện thông báo ngắn ("Đã thêm ví") bằng `dat_thong_bao()`. Chuyển hướng giúp bấm F5 không bị gửi form lần nữa.
+
+**5. Hàm truy vấn dùng chung.**
+`lay_nhieu()`, `lay_mot()`, `chay_sql()` gói gọn 4 dòng prepared statement thành 1 dòng, nên code ở các trang ngắn và dễ đọc.

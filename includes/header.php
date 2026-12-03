@@ -1,9 +1,12 @@
 <?php
 // =====================================================================
 //  header.php - Phần đầu chung của mọi trang
-//  Trước khi include, trang có thể đặt: $tieu_de = 'Tên trang';
+//  Trước khi include, trang có thể đặt:
+//    $tieu_de = 'Tên trang';
+//    $an_menu = true;   // ẩn thanh điều hướng (dùng cho trang đăng nhập, đăng ký)
 // =====================================================================
 $tieu_de = $tieu_de ?? 'Track Money';
+$an_menu = $an_menu ?? false;
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -21,15 +24,21 @@ $tieu_de = $tieu_de ?? 'Track Money';
     <!-- CSS riêng của dự án -->
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
+<body class="<?= $an_menu ? 'no-nav' : '' ?>">
 
 <!-- Thanh trên cùng -->
 <header class="topbar">
     <div class="app-container d-flex align-items-center justify-content-between">
         <span class="fw-bold"><i class="bi bi-wallet2"></i> Track Money</span>
-        <span class="small opacity-75"><?= e($tieu_de) ?></span>
+        <?php if (!$an_menu && user_id_hien_tai() !== null): ?>
+            <!-- Biểu tượng tài khoản: bấm vào để đổi mật khẩu, đăng xuất -->
+            <a href="account.php" class="text-white text-decoration-none small">
+                <?= e($_SESSION['ho_ten'] ?? '') ?> <i class="bi bi-person-circle fs-5 align-middle"></i>
+            </a>
+        <?php endif; ?>
     </div>
 </header>
 
 <!-- Nội dung riêng của từng trang bắt đầu từ đây -->
 <main class="app-container py-3">
+    <?php hien_thong_bao(); ?>
