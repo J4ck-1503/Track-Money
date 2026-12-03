@@ -54,6 +54,7 @@ body {
     align-items: center;
     justify-content: center;
     font-size: 1.1rem;
+    flex-shrink: 0;            /* không bị bóp nhỏ khi chữ bên cạnh dài */
 }
 
 .text-thu { color: var(--mau-thu); }
@@ -134,3 +135,22 @@ body.no-nav { padding-bottom: 24px; }
 /* Biểu tượng tròn cỡ lớn / nhỏ */
 .icon-circle.icon-lg { width: 56px; height: 56px; font-size: 1.6rem; }
 .icon-circle.icon-sm { width: 32px; height: 32px; font-size: 0.95rem; background: #f3f4f6; }
+
+/* Ô thống kê nhỏ: Thu / Chi / Còn lại */
+.stat-box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 10px 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    font-size: 0.9rem;
+}
+
+/* Khung chứa biểu đồ: cố định chiều cao để biểu đồ không quá to trên điện thoại */
+.chart-box { position: relative; height: 220px; }
+
+/* Nút chọn danh mục khi đã chọn */
+.btn-check:checked + .btn-outline-secondary {
+    background: var(--mau-chinh);
+    border-color: var(--mau-chinh);
+    color: #fff;
+}

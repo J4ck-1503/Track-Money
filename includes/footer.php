@@ -5,7 +5,6 @@
 $trang_hien_tai = basename($_SERVER['PHP_SELF']);
 
 // Danh sách mục trên thanh dưới: [tên file, biểu tượng, chữ]
-// Trang Giao dịch và nút "+" sẽ làm ở Bước 3.
 $menu = [
     ['index.php',        'bi-house',   'Tổng quan'],
     ['transactions.php', 'bi-list-ul', 'Giao dịch'],
@@ -16,8 +15,10 @@ $menu = [
 </main>
 
 <?php if (!($an_menu ?? false)): ?>
-    <!-- Nút tròn "+" để ghi nhanh một giao dịch (Bước 3) -->
-    <a href="transaction_form.php" class="fab" title="Thêm giao dịch"><i class="bi bi-plus-lg"></i></a>
+    <?php if ($trang_hien_tai !== 'transaction_form.php'): ?>
+        <!-- Nút tròn "+" để ghi nhanh một giao dịch (ẩn khi đang ở chính trang thêm giao dịch) -->
+        <a href="transaction_form.php" class="fab" title="Thêm giao dịch"><i class="bi bi-plus-lg"></i></a>
+    <?php endif; ?>
 
     <!-- Thanh điều hướng dưới đáy -->
     <nav class="bottom-nav">

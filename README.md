@@ -29,13 +29,15 @@ Track-Money/
 ├── wallets.php             Danh sách ví, xoá ví
 ├── wallet_form.php         Thêm / sửa ví
 ├── categories.php          Danh mục thu/chi: xem, thêm, đổi tên, xoá
+├── transactions.php        Lịch sử giao dịch: lọc theo ngày, ví, danh mục; tìm kiếm; xoá
+├── transaction_form.php    Thêm / sửa giao dịch
 ├── includes/
 │   ├── functions.php       Hàm dùng chung: e(), format_tien(), lay_nhieu(), lay_mot(), bat_buoc_dang_nhap()...
 │   ├── header.php          Phần đầu trang + thanh trên cùng
 │   └── footer.php          Thanh điều hướng dưới đáy + nút "+"
 ├── assets/
 │   ├── css/style.css       Giao diện riêng (ưu tiên điện thoại)
-│   └── vendor/             Bootstrap và Bootstrap Icons tải sẵn (chạy được khi không có mạng)
+│   └── vendor/             Bootstrap, Bootstrap Icons, Chart.js tải sẵn (chạy được khi không có mạng)
 └── database/
     └── track_money.sql     Tạo CSDL, bảng và dữ liệu mẫu
 ```
@@ -44,7 +46,7 @@ Track-Money/
 
 - [x] **Bước 1 – Nền móng:** cấu trúc thư mục, CSDL, khung giao diện, trang tổng quan hiển thị số dư từng ví.
 - [x] **Bước 2 – Tài khoản, ví, danh mục:** đăng ký, đăng nhập, đăng xuất, đổi mật khẩu; thêm, sửa, xoá ví và danh mục.
-- [ ] **Bước 3 – Giao dịch và tổng quan:** thêm, sửa, xoá, lọc, tìm kiếm giao dịch; thu chi tháng; biểu đồ Chart.js.
+- [x] **Bước 3 – Giao dịch và tổng quan:** thêm, sửa, xoá, lọc, tìm kiếm giao dịch; thu chi tháng; biểu đồ Chart.js.
 - [ ] **Bước 4 – Giai đoạn 2:** khoản nợ, khoản định kỳ.
 
 ## Giải thích Bước 1 (để trình bày khi bảo vệ)
@@ -97,3 +99,23 @@ Mọi câu SQL đọc, sửa, xoá ví và danh mục đều có thêm điều k
 
 **5. Hàm truy vấn dùng chung.**
 `lay_nhieu()`, `lay_mot()`, `chay_sql()` gói gọn 4 dòng prepared statement thành 1 dòng, nên code ở các trang ngắn và dễ đọc.
+
+## Giải thích Bước 3
+
+**1. Ghi giao dịch** (`transaction_form.php`)
+Chọn tab Khoản chi / Khoản thu → nhập số tiền → bấm chọn danh mục → chọn ví, ngày (mặc định hôm nay) → Lưu. Danh mục chỉ hiện đúng loại đang chọn, nên không thể ghi nhầm "Lương" thành khoản chi. Trước khi lưu, code kiểm tra số tiền > 0, ngày hợp lệ, và ví, danh mục phải là của chính người dùng. Thêm và sửa dùng chung một form, giống trang ví ở Bước 2.
+
+**2. Lọc và tìm kiếm** (`transactions.php`)
+Bộ lọc gửi bằng `GET` (hiện trên thanh địa chỉ), nên có thể lưu hoặc gửi link kết quả lọc. Câu SQL được ghép dần: mỗi bộ lọc người dùng chọn thì thêm một đoạn `AND ...` và một tham số `?`. Tìm kiếm dùng `LIKE '%từ khoá%'` trên ghi chú và tên danh mục. Kết quả được nhóm theo ngày và có tổng thu, chi, chênh lệch.
+
+**3. Báo cáo trên trang tổng quan** (`index.php`)
+- *Thu, chi trong tháng:* một câu SQL dùng `SUM(CASE WHEN c.loai = 'thu' THEN ... END)` để cộng riêng thu và chi.
+- *Chi theo danh mục:* `GROUP BY` danh mục, vẽ biểu đồ tròn.
+- *Thu và chi 6 tháng:* `GROUP BY DATE_FORMAT(ngay, '%Y-%m')`, vẽ biểu đồ cột. Tháng không có giao dịch thì PHP tự điền 0.
+- Nút ‹ › để xem tháng trước, tháng sau (`?thang=2026-11`).
+
+**4. Đưa dữ liệu từ PHP sang biểu đồ.**
+PHP tính số liệu, rồi in ra JavaScript bằng `json_encode()`. Chart.js đọc các mảng đó và vẽ biểu đồ. Chart.js được tải sẵn trong `assets/vendor/chartjs`.
+
+**5. Số dư luôn đúng.**
+Thêm, sửa hay xoá giao dịch đều không phải cập nhật số dư, vì số dư được tính lại bằng SQL mỗi lần hiển thị (xem Bước 1).
