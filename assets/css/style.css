@@ -1,0 +1,107 @@
+/* =====================================================================
+   style.css - Giao diện riêng của Track Money
+   Ý tưởng: ưu tiên điện thoại (mobile-first). Nội dung nằm trong một cột
+   rộng tối đa 480px, trên máy tính sẽ nằm giữa màn hình như một app.
+   ===================================================================== */
+
+:root {
+    --mau-chinh: #0f766e;      /* xanh ngọc - màu chủ đạo */
+    --mau-chinh-dam: #115e59;
+    --mau-thu: #16a34a;        /* xanh lá cho khoản thu */
+    --mau-chi: #dc2626;        /* đỏ cho khoản chi */
+    --nen: #f3f5f7;
+}
+
+body {
+    background: var(--nen);
+    padding-bottom: 80px;      /* chừa chỗ cho thanh điều hướng dưới đáy */
+}
+
+/* Cột nội dung giống màn hình điện thoại */
+.app-container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+/* Thanh trên cùng */
+.topbar {
+    background: var(--mau-chinh);
+    color: #fff;
+    padding: 12px 0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+/* Thẻ tổng số dư */
+.balance-card {
+    background: linear-gradient(135deg, var(--mau-chinh), var(--mau-chinh-dam));
+    color: #fff;
+    border-radius: 16px;
+    padding: 20px;
+}
+
+/* Vòng tròn chứa biểu tượng */
+.icon-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e6f4f2;
+    color: var(--mau-chinh);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+
+.text-thu { color: var(--mau-thu); }
+.text-chi { color: var(--mau-chi); }
+
+/* Thanh điều hướng dưới đáy */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid #e5e7eb;
+    z-index: 10;
+}
+.bottom-nav a {
+    flex: 1;
+    text-align: center;
+    padding: 8px 0;
+    color: #6b7280;
+    text-decoration: none;
+    font-size: 12px;
+}
+.bottom-nav a i {
+    display: block;
+    font-size: 20px;
+}
+.bottom-nav a.active {
+    color: var(--mau-chinh);
+    font-weight: 600;
+}
+
+/* Nút tròn "+" nổi ở góc dưới */
+.fab {
+    position: fixed;
+    right: max(16px, calc(50% - 240px + 16px));
+    bottom: 76px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--mau-chinh);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    text-decoration: none;
+    z-index: 11;
+}
+.fab:hover { color: #fff; background: var(--mau-chinh-dam); }
