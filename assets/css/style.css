@@ -14,7 +14,7 @@
 
 body {
     background: var(--nen);
-    padding-bottom: 80px;      /* chừa chỗ cho thanh điều hướng dưới đáy */
+    padding-bottom: 140px;     /* chừa chỗ cho thanh điều hướng và nút "+" dưới đáy */
 }
 
 /* Cột nội dung giống màn hình điện thoại */
@@ -105,3 +105,32 @@ body {
     z-index: 11;
 }
 .fab:hover { color: #fff; background: var(--mau-chinh-dam); }
+
+/* Màu chính cho nút và tab của Bootstrap (thay xanh dương mặc định bằng xanh ngọc) */
+.btn-primary {
+    --bs-btn-bg: var(--mau-chinh);
+    --bs-btn-border-color: var(--mau-chinh);
+    --bs-btn-hover-bg: var(--mau-chinh-dam);
+    --bs-btn-hover-border-color: var(--mau-chinh-dam);
+    --bs-btn-active-bg: var(--mau-chinh-dam);
+    --bs-btn-active-border-color: var(--mau-chinh-dam);
+}
+.nav-pills { --bs-nav-pills-link-active-bg: var(--mau-chinh); }
+.nav-pills .nav-link { color: #374151; }
+a { color: var(--mau-chinh); }
+
+/* Trang không có thanh điều hướng (đăng nhập, đăng ký) */
+body.no-nav { padding-bottom: 24px; }
+
+/* Khung form đăng nhập / đăng ký */
+.auth-box {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px 20px;
+    margin-top: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Biểu tượng tròn cỡ lớn / nhỏ */
+.icon-circle.icon-lg { width: 56px; height: 56px; font-size: 1.6rem; }
+.icon-circle.icon-sm { width: 32px; height: 32px; font-size: 0.95rem; background: #f3f4f6; }

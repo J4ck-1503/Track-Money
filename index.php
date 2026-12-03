@@ -1,11 +1,11 @@
 <?php
 // =====================================================================
 //  index.php - Trang tổng quan
-//  Bước 1: hiển thị tổng số dư và danh sách ví (dữ liệu mẫu) để kiểm tra
-//          kết nối CSDL và câu SQL tính số dư.
+//  Hiện có: tổng số dư và số dư từng ví (tính bằng SQL).
 //  Bước 3: thêm thu - chi trong tháng và biểu đồ Chart.js.
 // =====================================================================
 require 'config.php';
+bat_buoc_dang_nhap();
 
 $user_id   = user_id_hien_tai();
 $danh_sach = lay_danh_sach_vi($conn, $user_id);
@@ -17,11 +17,7 @@ foreach ($danh_sach as $vi) {
 }
 
 // Biểu tượng theo loại ví
-$bieu_tuong = [
-    'Tiền mặt'   => 'bi-cash-stack',
-    'Ngân hàng'  => 'bi-bank',
-    'Ví điện tử' => 'bi-phone',
-];
+$bieu_tuong = cac_loai_vi();
 
 $tieu_de = 'Tổng quan';
 require 'includes/header.php';
@@ -35,7 +31,10 @@ require 'includes/header.php';
 </section>
 
 <!-- Danh sách ví -->
-<h2 class="h6 text-secondary mb-2">Ví của tôi</h2>
+<div class="d-flex justify-content-between align-items-baseline mb-2">
+    <h2 class="h6 text-secondary mb-0">Ví của tôi</h2>
+    <a href="wallets.php" class="small text-decoration-none">Quản lý ví</a>
+</div>
 <div class="list-group shadow-sm mb-4">
     <?php foreach ($danh_sach as $vi): ?>
         <div class="list-group-item d-flex align-items-center gap-3 py-3">
@@ -56,9 +55,5 @@ require 'includes/header.php';
         <div class="list-group-item text-secondary py-3">Chưa có ví nào.</div>
     <?php endif; ?>
 </div>
-
-<p class="small text-secondary">
-    Bước 1: đang hiển thị dữ liệu mẫu của tài khoản demo. Đăng nhập sẽ có ở Bước 2.
-</p>
 
 <?php require 'includes/footer.php'; ?>
