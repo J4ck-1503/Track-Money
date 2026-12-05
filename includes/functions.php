@@ -113,7 +113,7 @@ function lay_danh_sach_vi($conn, $user_id)
     return lay_nhieu($conn, $sql, 'i', [$user_id]);
 }
 
-// Các loại ví và biểu tượng tương ứng (dùng ở trang Ví và Tổng quan)
+// Các loại ví và biểu tượng tương ứng (dùng ở trang Ví)
 function cac_loai_vi()
 {
     return [

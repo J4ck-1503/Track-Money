@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['user_id'] = $user_id;
         $_SESSION['ho_ten']  = $ho_ten;
         dat_thong_bao('Chào mừng ' . $ho_ten . '! Tài khoản đã được tạo.');
-        chuyen_trang('index.php');
+        chuyen_trang('transactions.php');
     }
 }
 

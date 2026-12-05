@@ -6,7 +6,6 @@ $trang_hien_tai = basename($_SERVER['PHP_SELF']);
 
 // Danh sách mục trên thanh dưới: [tên file, biểu tượng, chữ]
 $menu = [
-    ['index.php',        'bi-house',   'Tổng quan'],
     ['transactions.php', 'bi-list-ul', 'Giao dịch'],
     ['wallets.php',      'bi-wallet2', 'Ví'],
     ['categories.php',   'bi-tags',    'Danh mục'],

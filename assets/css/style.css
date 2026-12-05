@@ -145,9 +145,6 @@ body.no-nav { padding-bottom: 24px; }
     font-size: 0.9rem;
 }
 
-/* Khung chứa biểu đồ: cố định chiều cao để biểu đồ không quá to trên điện thoại */
-.chart-box { position: relative; height: 220px; }
-
 /* Nút chọn danh mục khi đã chọn */
 .btn-check:checked + .btn-outline-secondary {
     background: var(--mau-chinh);
