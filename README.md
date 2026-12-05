@@ -31,11 +31,6 @@ Track-Money/
 ├── categories.php          Danh mục thu/chi: xem, thêm, đổi tên, xoá
 ├── transactions.php        Lịch sử giao dịch: lọc theo ngày, ví, danh mục; tìm kiếm; xoá
 ├── transaction_form.php    Thêm / sửa giao dịch
-├── debts.php               Khoản nợ: đi vay, cho vay, đánh dấu đã trả, xoá
-├── debt_form.php           Thêm / sửa khoản nợ
-├── recurring.php           Khoản định kỳ: sắp đến hạn, "Đã trả kỳ này", xoá
-├── recurring_form.php      Thêm / sửa khoản định kỳ
-├── more.php                Trang "Thêm": Khoản định kỳ, Danh mục, Tài khoản
 ├── includes/
 │   ├── functions.php       Hàm dùng chung: e(), format_tien(), lay_nhieu(), lay_mot(), bat_buoc_dang_nhap()...
 │   ├── header.php          Phần đầu trang + thanh trên cùng
@@ -52,7 +47,6 @@ Track-Money/
 - [x] **Bước 1 – Nền móng:** cấu trúc thư mục, CSDL, khung giao diện, trang tổng quan hiển thị số dư từng ví.
 - [x] **Bước 2 – Tài khoản, ví, danh mục:** đăng ký, đăng nhập, đăng xuất, đổi mật khẩu; thêm, sửa, xoá ví và danh mục.
 - [x] **Bước 3 – Giao dịch và tổng quan:** thêm, sửa, xoá, lọc, tìm kiếm giao dịch; thu chi tháng; biểu đồ Chart.js.
-- [x] **Bước 4 – Giai đoạn 2:** khoản nợ, khoản định kỳ.
 
 ## Giải thích Bước 1 (để trình bày khi bảo vệ)
 
@@ -124,22 +118,3 @@ PHP tính số liệu, rồi in ra JavaScript bằng `json_encode()`. Chart.js �
 
 **5. Số dư luôn đúng.**
 Thêm, sửa hay xoá giao dịch đều không phải cập nhật số dư, vì số dư được tính lại bằng SQL mỗi lần hiển thị (xem Bước 1).
-
-## Giải thích Bước 4 (Giai đoạn 2)
-
-**1. Hai bảng mới** (cuối file `database/track_money.sql`)
-- `debts`: khoản nợ, cột `loai` là `'vay'` (mình phải trả) hoặc `'cho_vay'` (mình sẽ thu), cột `da_tra` = 1 khi đã xong.
-- `recurring`: khoản định kỳ, có `chu_ky` (tuần / tháng / năm) và `ngay_den_han` là lần trả tiếp theo. So với slide, bảng này có thêm cột `category_id` để biết khi trả thì ghi vào danh mục chi nào.
-
-**2. Khoản nợ** (`debts.php`)
-Ba tab: Đi vay, Cho vay, Đã xong. Trên cùng là tổng *còn phải trả* và *còn phải thu*, tính bằng `SUM(CASE WHEN ...)` giống trang tổng quan. Nút "Đã trả" / "Đã thu" chỉ đổi `da_tra` bằng `UPDATE debts SET da_tra = 1 - da_tra` (bấm lại thì đổi ngược). Khoản nợ chỉ để theo dõi, không làm thay đổi số dư ví.
-
-**3. Khoản định kỳ** (`recurring.php`)
-- Sắp xếp theo hạn gần nhất. Nhãn màu: đỏ "Quá hạn", vàng "Còn n ngày" (trong 7 ngày), xám là ngày đến hạn.
-- Nút **"Đã trả kỳ này"** làm 2 việc: ghi một giao dịch chi (ví, danh mục, số tiền của khoản đó, ngày hôm nay), rồi lùi `ngay_den_han` thêm một chu kỳ (hàm `cong_chu_ky()`). Vì vậy số dư ví và báo cáo tự cập nhật.
-
-**4. Nhắc sắp đến hạn**
-Trang tổng quan có khung "Sắp đến hạn" lấy các khoản có `ngay_den_han <= CURDATE() + 7 ngày` (gồm cả khoản đã quá hạn), và hai ô tổng nợ.
-
-**5. Thanh điều hướng**
-Thanh dưới có 5 mục: Tổng quan, Giao dịch, Ví, Khoản nợ, Thêm. Trang "Thêm" chứa Khoản định kỳ, Danh mục và Tài khoản.
