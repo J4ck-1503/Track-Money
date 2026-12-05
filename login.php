@@ -2,13 +2,13 @@
 // =====================================================================
 //  login.php - Đăng nhập
 //  Luồng: tìm user theo email -> so mật khẩu bằng password_verify()
-//         -> đúng thì lưu user_id vào session -> về trang tổng quan
+//         -> đúng thì lưu user_id vào session -> về trang Giao dịch
 // =====================================================================
 require 'config.php';
 
-// Đã đăng nhập rồi thì vào thẳng trang tổng quan
+// Đã đăng nhập rồi thì vào thẳng trang Giao dịch
 if (user_id_hien_tai() !== null) {
-    chuyen_trang('index.php');
+    chuyen_trang('transactions.php');
 }
 
 $loi = '';
@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         session_regenerate_id(true);          // tạo mã phiên mới cho an toàn
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['ho_ten']  = $user['ho_ten'];
-        chuyen_trang('index.php');
+        chuyen_trang('transactions.php');
     }
 
     // Không nói rõ sai email hay sai mật khẩu, để kẻ xấu khó đoán

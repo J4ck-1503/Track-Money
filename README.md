@@ -2,7 +2,7 @@
 
 Đề tài Project 1 (học kỳ 2026.1): website mô phỏng [Track Money Online](https://trackmoneyonline.com/), giúp ghi thu chi nhanh và luôn biết mình đang có bao nhiêu tiền.
 
-**Công nghệ:** PHP thuần, MySQL, XAMPP, Bootstrap 5, Chart.js.
+**Công nghệ:** PHP thuần, MySQL, XAMPP, Bootstrap 5.
 
 ## Cách chạy trên máy (XAMPP)
 
@@ -21,7 +21,7 @@ Nếu báo lỗi "Không kết nối được cơ sở dữ liệu": kiểm tra 
 ```
 Track-Money/
 ├── config.php              Kết nối CSDL, bật session (trang nào cũng gọi file này)
-├── index.php               Trang tổng quan
+├── index.php               Trang mặc định: chuyển sang trang Giao dịch
 ├── login.php               Đăng nhập
 ├── register.php            Đăng ký (tự tạo danh mục mặc định + ví Tiền mặt)
 ├── logout.php              Đăng xuất
@@ -37,21 +37,21 @@ Track-Money/
 │   └── footer.php          Thanh điều hướng dưới đáy + nút "+"
 ├── assets/
 │   ├── css/style.css       Giao diện riêng (ưu tiên điện thoại)
-│   └── vendor/             Bootstrap, Bootstrap Icons, Chart.js tải sẵn (chạy được khi không có mạng)
+│   └── vendor/             Bootstrap, Bootstrap Icons tải sẵn (chạy được khi không có mạng)
 └── database/
     └── track_money.sql     Tạo CSDL, bảng và dữ liệu mẫu
 ```
 
 ## Tiến độ
 
-- [x] **Bước 1 – Nền móng:** cấu trúc thư mục, CSDL, khung giao diện, trang tổng quan hiển thị số dư từng ví.
+- [x] **Bước 1 – Nền móng:** cấu trúc thư mục, CSDL, khung giao diện, hiển thị số dư từng ví.
 - [x] **Bước 2 – Tài khoản, ví, danh mục:** đăng ký, đăng nhập, đăng xuất, đổi mật khẩu; thêm, sửa, xoá ví và danh mục.
-- [x] **Bước 3 – Giao dịch và tổng quan:** thêm, sửa, xoá, lọc, tìm kiếm giao dịch; thu chi tháng; biểu đồ Chart.js.
+- [x] **Bước 3 – Giao dịch:** thêm, sửa, xoá, lọc, tìm kiếm giao dịch; tổng thu, chi theo bộ lọc.
 
 ## Giải thích Bước 1 (để trình bày khi bảo vệ)
 
 **1. Một trang PHP chạy như thế nào?**
-Mỗi trang (ví dụ `index.php`) làm 3 việc theo thứ tự: gọi `config.php` để kết nối CSDL → chạy câu SQL lấy dữ liệu → in ra HTML. Phần đầu và cuối trang giống nhau ở mọi trang nên được tách ra `header.php` và `footer.php`, trang nào cũng `require` lại, không phải viết lặp.
+Mỗi trang (ví dụ `wallets.php`) làm 3 việc theo thứ tự: gọi `config.php` để kết nối CSDL → chạy câu SQL lấy dữ liệu → in ra HTML. Phần đầu và cuối trang giống nhau ở mọi trang nên được tách ra `header.php` và `footer.php`, trang nào cũng `require` lại, không phải viết lặp.
 
 **2. Vì sao không lưu số dư ví?**
 Bảng `wallets` chỉ lưu `so_du_ban_dau`. Số dư hiện tại được tính mỗi lần hiển thị bằng một câu SQL (hàm `lay_danh_sach_vi()` trong `includes/functions.php`):
@@ -107,14 +107,5 @@ Chọn tab Khoản chi / Khoản thu → nhập số tiền → bấm chọn dan
 **2. Lọc và tìm kiếm** (`transactions.php`)
 Bộ lọc gửi bằng `GET` (hiện trên thanh địa chỉ), nên có thể lưu hoặc gửi link kết quả lọc. Câu SQL được ghép dần: mỗi bộ lọc người dùng chọn thì thêm một đoạn `AND ...` và một tham số `?`. Tìm kiếm dùng `LIKE '%từ khoá%'` trên ghi chú và tên danh mục. Kết quả được nhóm theo ngày và có tổng thu, chi, chênh lệch.
 
-**3. Báo cáo trên trang tổng quan** (`index.php`)
-- *Thu, chi trong tháng:* một câu SQL dùng `SUM(CASE WHEN c.loai = 'thu' THEN ... END)` để cộng riêng thu và chi.
-- *Chi theo danh mục:* `GROUP BY` danh mục, vẽ biểu đồ tròn.
-- *Thu và chi 6 tháng:* `GROUP BY DATE_FORMAT(ngay, '%Y-%m')`, vẽ biểu đồ cột. Tháng không có giao dịch thì PHP tự điền 0.
-- Nút ‹ › để xem tháng trước, tháng sau (`?thang=2026-11`).
-
-**4. Đưa dữ liệu từ PHP sang biểu đồ.**
-PHP tính số liệu, rồi in ra JavaScript bằng `json_encode()`. Chart.js đọc các mảng đó và vẽ biểu đồ. Chart.js được tải sẵn trong `assets/vendor/chartjs`.
-
-**5. Số dư luôn đúng.**
+**3. Số dư luôn đúng.**
 Thêm, sửa hay xoá giao dịch đều không phải cập nhật số dư, vì số dư được tính lại bằng SQL mỗi lần hiển thị (xem Bước 1).
