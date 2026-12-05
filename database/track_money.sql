@@ -1,5 +1,5 @@
 -- =====================================================================
---  TRACK MONEY - Cơ sở dữ liệu (Giai đoạn 1)
+--  TRACK MONEY - Cơ sở dữ liệu
 --  Cách dùng: mở phpMyAdmin > tab "Nhập" (Import) > chọn file này > Thực hiện.
 --  File sẽ tự tạo database "track_money", 4 bảng và dữ liệu mẫu.
 -- =====================================================================

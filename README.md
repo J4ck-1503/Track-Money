@@ -48,8 +48,6 @@ Track-Money/
 - [x] **Bước 2 – Tài khoản, ví, danh mục:** đăng ký, đăng nhập, đăng xuất, đổi mật khẩu; thêm, sửa, xoá ví và danh mục.
 - [x] **Bước 3 – Giao dịch và tổng quan:** thêm, sửa, xoá, lọc, tìm kiếm giao dịch; thu chi tháng; biểu đồ Chart.js.
 
-Phạm vi đề tài là **giai đoạn 1** (theo góp ý của giảng viên). Khoản nợ và khoản định kỳ (giai đoạn 2) là hướng phát triển sau.
-
 ## Giải thích Bước 1 (để trình bày khi bảo vệ)
 
 **1. Một trang PHP chạy như thế nào?**
